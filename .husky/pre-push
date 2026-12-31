@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# SPDX-FileCopyrightText: 2026-2027 ASPTechnologies Incorporation
+# SPDX-License-Identifier: MIT
+
+# Runs before every push. Skip it in an emergency with `git push --no-verify`.
+# Turn the hooks on once per clone with: git config core.hooksPath .husky
+set -eu
+
+# The same checks as the lint and test jobs in .github/workflows/ci.yml
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test

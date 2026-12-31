@@ -1,0 +1,47 @@
+{
+  // Run Purseleaf from the Run and Debug panel (F5).
+  // For more information, visit: https://dartcode.org/docs/launch-configuration/
+  "version": "0.2.0",
+  "configurations": [
+    // Android phone or whichever device is selected in the status bar
+    {
+      "name": "Purseleaf (Android)",
+      "request": "launch",
+      "type": "dart"
+    },
+    {
+      "name": "Purseleaf (Emulator)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "emulator-5554",
+      "preLaunchTask": "Start emulator"
+    },
+    {
+      "name": "Purseleaf (Android release)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release"
+    },
+    // Web
+    {
+      "name": "Purseleaf (Web)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome"
+    },
+    {
+      // Prints a local address to open in any browser
+      "name": "Purseleaf (Web server)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "web-server"
+    },
+    // iOS (Mac only)
+    {
+      "name": "Purseleaf (iOS)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "ios"
+    }
+  ]
+}

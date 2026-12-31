@@ -1,0 +1,14 @@
+{
+  "recommendations": ["dart-code.flutter"],
+  // Not needed: there is no Java code. To keep them from starting at all, choose
+  // "Disable (Workspace)" for each one in the Extensions panel.
+  "unwantedRecommendations": [
+    "redhat.java",
+    "vscjava.vscode-java-pack",
+    "vscjava.vscode-java-debug",
+    "vscjava.vscode-java-dependency",
+    "vscjava.vscode-java-test",
+    "vscjava.vscode-gradle",
+    "vscjava.vscode-maven"
+  ]
+}

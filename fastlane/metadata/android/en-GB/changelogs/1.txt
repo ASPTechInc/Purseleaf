@@ -1,0 +1,12 @@
+First release of Purseleaf, a private budget monitor and expense tracker.
+- Entries with dates, categories and notes
+- Balances for each month and currency
+- Spending charts and monthly limits
+- Recurring entries, such as rent and salaries
+- Your categories
+- Optional PIN lock
+- Search and sort
+- Encrypted .backup files
+- Export to a spreadsheet
+- System, light and dark themes
+- Read what's new, the privacy policy and the licences in the application

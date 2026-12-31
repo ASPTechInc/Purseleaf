@@ -1,0 +1,19 @@
+Purseleaf is a free and open-source (FOSS) budget monitor and expense tracker. Write down what you spend and what you receive and see where you stand.
+
+Key Features:
+- Money in and out: Add entries with a date, category and note. Undo a deletion with one tap.
+- Balances: See what you received, spent and have left, for each month or for all time.
+- Many currencies: Each currency has a separate balance.
+- Spending charts: See what you spend on each category and compare it with earlier months.
+- Monthly limits: Set a limit for a category and see how much is left.
+- Recurring entries: Rent, bills and salaries are added for you every week, month or year.
+- Your categories: Add, rename and hide categories and choose their icons.
+- PIN lock: Optionally ask for a PIN of 8 to 16 digits when the application opens, with a recovery code in case you forget it.
+- Search and sort: Find entries by title, note or category and sort them by date, amount or title.
+- Encrypted backups: Save everything to a .backup file protected by a password and restore it on any device.
+- Export: Save your entries as a CSV file for any spreadsheet.
+- Themes: Follow the system or choose light or dark.
+- Works offline: Entries are saved on your device. Read what's new, the privacy policy and the licences in the application.
+- Privacy-first: No account, tracking, adverts or internet permission.
+
+Purseleaf does not connect to your bank or convert between currencies; it adds up the figures you enter.

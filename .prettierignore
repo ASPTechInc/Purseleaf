@@ -1,0 +1,16 @@
+# Prettier is optional here: it only tidies YAML and JSON (`npx prettier --check .`).
+# Dart code is formatted with `dart format`.
+
+# Generated, vendored or third-party content that Prettier must not rewrite.
+.dart_tool/
+android/
+build/
+coverage/
+fastlane/
+ios/
+LICENSES/
+macos/
+pubspec.lock
+web/
+# Markdown is hand-wrapped prose; leave it alone.
+*.md

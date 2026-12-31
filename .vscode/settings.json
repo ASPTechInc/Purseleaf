@@ -1,0 +1,11 @@
+{
+  // This project has no Java code. These stop the Java and Gradle extensions
+  // from importing the android/ folder, which uses a lot of memory.
+  "java.import.gradle.enabled": false,
+  "java.import.maven.enabled": false,
+  "java.import.exclusions": ["**"],
+  "java.autobuild.enabled": false,
+  "java.server.launchMode": "LightWeight",
+  "java.gradle.buildServer.enabled": "off",
+  "gradle.autoDetect": "off"
+}

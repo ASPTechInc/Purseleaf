@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+# SPDX-FileCopyrightText: 2026-2027 ASPTechnologies Incorporation
+# SPDX-License-Identifier: MIT
+
+# Runs before every commit. Skip it in an emergency with `git commit --no-verify`.
+# Turn the hooks on once per clone with: git config core.hooksPath .husky
+set -eu
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- '*.dart')
+[ -n "$files" ] || exit 0
+
+# 1. The staged Dart files must be formatted. Fix with: dart format .
+echo "$files" | tr '\n' '\0' | xargs -0 dart format --output=none --set-exit-if-changed
+
+# 2. Analyse the whole project: a change in one file can break another.
+flutter analyze

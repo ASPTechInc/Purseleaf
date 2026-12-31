@@ -1,0 +1,88 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+*.swo
+.atom/
+.buildlog/
+.history
+.svn/
+
+# Mac/Linux/Windows
+.DS_Store
+.directory
+Thumbs.db
+desktop.ini
+
+# IntelliJ / Android Studio
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder holds shared launch configurations and tasks, so it is
+# kept in version control.
+#.vscode/
+
+# Flutter/Dart/Pub related
+# pubspec.lock is committed on purpose: this is an application, not a library.
+**/doc/api/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+.widget_preview/
+/build/
+migrate_working_dir/
+
+# Test coverage
+coverage/
+
+# Symbolication and obfuscation related
+app.*.symbols
+app.*.map.json
+
+# Android (see also android/.gitignore)
+/android/app/debug
+/android/app/profile
+/android/app/release
+.gradle/
+.kotlin/
+*.apk
+*.aab
+*.aar
+*.hprof
+
+# iOS/macOS (see also ios/.gitignore and macos/.gitignore)
+**/ios/Flutter/.last_build_id
+.build/
+.swiftpm/
+
+# Secrets (keystores, signing config, etc.)
+*.jks
+*.keystore
+!debug.keystore
+key.properties
+keystore.properties
+*.keystore.properties
+keystore.base64
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+google-services.json
+
+# Tool caches
+node_modules/
+.lycheecache
+.direnv/
+
+# 'act' files (a local GitHub workflow test tool)
+.vars
+.secrets
+.env
+.env.*
