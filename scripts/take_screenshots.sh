@@ -8,8 +8,8 @@
 # Run from any folder:   ./scripts/take_screenshots.sh
 # With an APK you built: ./scripts/take_screenshots.sh screenshots.apk
 #
-# The screens are listed in tool/screenshots_app.dart and the settings are in
-# scripts/screenshots.conf. This script is the same in all our Flutter projects.
+# The settings are in scripts/screenshots.conf, which also says where the screens
+# are listed. This script is the same in all our Android projects.
 #
 # It installs a version of the application with example data and removes it
 # afterwards. The old pictures are replaced only if every new one was taken.
@@ -36,6 +36,22 @@ DATE=              # the date in the pictures, such as 2026-12-31. Empty: today
 INSTALL_FLAGS=()   # for adb install. -g allows everything the application asks for
 prepare_device() { :; }  # anything else the emulator needs
 restore_device() { :; }
+finish() { :; }          # runs after the pictures are saved
+
+# Builds the version with example data and sets APK to its path
+build_apk() {
+    # A profile build is as fast as a release and needs no signing key
+    flutter build apk --profile --target-platform=android-x64 -t tool/screenshots_app.dart
+    APK=build/app/outputs/flutter-apk/app-profile.apk
+}
+
+# Opens every screen and saves its picture in the folder $NEW. Sets RESULT to
+# "done" if all went well, or else to what went wrong.
+take_pictures() {
+    device logcat -c
+    device shell am start -n "$APP/.MainActivity" >/dev/null
+    follow_log flutter:I
+}
 # shellcheck source=/dev/null
 source scripts/screenshots.conf
 
@@ -46,11 +62,7 @@ fail() { echo "Error: $*" >&2; exit 1; }
 python3 -c 'import PIL' 2>/dev/null || fail "Pillow is missing. Run: python3 -m pip install Pillow"
 
 APK="${1:-}"
-if [[ -z "$APK" ]]; then
-    # A profile build is as fast as a release and needs no signing key
-    flutter build apk --profile --target-platform=android-x64 -t tool/screenshots_app.dart
-    APK=build/app/outputs/flutter-apk/app-profile.apk
-fi
+[[ -n "$APK" ]] || build_apk
 
 STARTED_EMULATOR=
 if [[ "$(device get-state 2>/dev/null)" != device ]]; then
@@ -74,6 +86,27 @@ restore_date() {
     device shell settings put global auto_time "$AUTO_TIME"
     device unroot >/dev/null
     device wait-for-device
+}
+
+# The application writes a line to Android's log, under the tag $1, when a screen
+# is ready and then waits while its picture is taken
+follow_log() {
+    local marker name
+    coproc LOG { exec "$ADB" -s "$SERIAL" logcat -v raw -s "$1"; }
+    LOG_READER=$LOG_PID
+    while read -r -t 60 marker name; do
+        [[ "$marker" == SCREENSHOT ]] || continue
+        name="${name%$'\r'}"
+        if [[ "$name" == done || "$name" == failed:* ]]; then
+            RESULT="$name"
+            break
+        fi
+        mkdir -p "$NEW/$(dirname "$name")"
+        # Android's notices can come back at any time
+        demo notifications -e visible false </dev/null
+        device exec-out screencap -p >"$NEW/$name.png" </dev/null
+        echo "$name"
+    done <&"${LOG[0]}"
 }
 
 NEW="$(mktemp -d)"
@@ -110,24 +143,8 @@ demo battery -e level 100 -e plugged false
 demo network -e wifi show -e level 4 -e fully true
 demo notifications -e visible false
 
-device logcat -c
-device shell am start -n "$APP/.MainActivity" >/dev/null
-
-# The application prints a line when a screen is ready and then waits
-coproc LOG { exec "$ADB" -s "$SERIAL" logcat -v raw -s flutter:I; }
-LOG_READER=$LOG_PID
 RESULT="it stopped answering"
-while read -r -t 60 marker name; do
-    [[ "$marker" == SCREENSHOT ]] || continue
-    name="${name%$'\r'}"
-    if [[ "$name" == done || "$name" == failed:* ]]; then
-        RESULT="$name"
-        break
-    fi
-    mkdir -p "$NEW/$(dirname "$name")"
-    device exec-out screencap -p >"$NEW/$name.png" </dev/null
-    echo "$name"
-done <&"${LOG[0]}"
+take_pictures
 [[ "$RESULT" == done ]] || fail "No picture was changed. ${RESULT#failed: }"
 
 python3 - "$NEW" "$SHOTS" "$WIDTH" "$TYPE" "$STORE" "$STORE_TYPE" "${STORE_SCREENS[@]}" <<'PYTHON'
@@ -169,4 +186,9 @@ for path, shot in taken.items():
         small = small.quantize(256, dither=Image.Dither.NONE)
     save(small, (Path(shots) / path.relative_to(new)).with_suffix(f'.{kind}'))
 PYTHON
-echo "Done. Check the pictures in $SHOTS and $STORE."
+finish
+if ((${#STORE_SCREENS[@]})); then
+    echo "Done. Check the pictures in $SHOTS and $STORE."
+else
+    echo "Done. Check the pictures in $SHOTS."
+fi
