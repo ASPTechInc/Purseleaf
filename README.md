@@ -148,6 +148,19 @@ It is a free and open-source (FOSS) application for Android, iOS and the web, bu
 
 <img alt="Adding an entry and changing the theme in Purseleaf" src="appDemo.gif" width="300" />
 
+### Retake the screenshots
+
+After changing the interface, run this to replace the screenshots here and in the store listing:
+
+```bash
+./scripts/take_screenshots.sh
+```
+
+It installs a version of the application with example data on an Android emulator and removes it afterwards.
+It needs the Android SDK, Python 3 and Pillow (`python3 -m pip install Pillow`). If a screen is added or
+renamed, update the list in [`tool/screenshots_app.dart`](tool/screenshots_app.dart). The pictures for the
+store are chosen in [`scripts/screenshots.conf`](scripts/screenshots.conf).
+
 ---
 
 ## Project structure
@@ -162,7 +175,8 @@ lib/widgets/              Smaller pieces of the screens
 lib/updates/              Optional GitHub updater
 test/                     Unit and widget tests, in the same folders as lib/
 android/app/src/          main/ is always built, plus githubUpdates/ or noUpdates/
-scripts/                  FOSS audit, emulator and Android run scripts
+tool/                     Opens every screen, for the screenshots
+scripts/                  FOSS audit, emulator, screenshot and Android run scripts
 .husky/                   Git hooks run before each commit and push
 fastlane/metadata/        Store listing text and images
 metadata/                 F-Droid build recipe
