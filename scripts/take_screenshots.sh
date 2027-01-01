@@ -50,7 +50,7 @@ build_apk() {
 take_pictures() {
     device logcat -c
     device shell am start -n "$APP/.MainActivity" >/dev/null
-    follow_log flutter:I
+    follow_log
 }
 # shellcheck source=/dev/null
 source scripts/screenshots.conf
@@ -88,11 +88,11 @@ restore_date() {
     device wait-for-device
 }
 
-# The application writes a line to Android's log, under the tag $1, when a screen
-# is ready and then waits while its picture is taken
+# The application writes a line to Android's log when a screen is ready and then
+# waits while its picture is taken
 follow_log() {
     local marker name
-    coproc LOG { exec "$ADB" -s "$SERIAL" logcat -v raw -s "$1"; }
+    coproc LOG { exec "$ADB" -s "$SERIAL" logcat -v raw -e '^SCREENSHOT '; }
     LOG_READER=$LOG_PID
     while read -r -t 60 marker name; do
         [[ "$marker" == SCREENSHOT ]] || continue
@@ -142,6 +142,10 @@ demo clock -e hhmm 1000
 demo battery -e level 100 -e plugged false
 demo network -e wifi show -e level 4 -e fully true
 demo notifications -e visible false
+# Android's notices have an icon there too. They come back after a week
+device shell cmd notification list | tr -d '\r' | while read -r notice; do
+    device shell "cmd notification snooze --for 604800000 '$notice'" </dev/null >/dev/null
+done
 
 RESULT="it stopped answering"
 take_pictures
