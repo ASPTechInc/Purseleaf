@@ -1,0 +1,3 @@
+# Flutter's iOS and macOS settings use Ruby syntax. Without this, GitHub counts
+# Ruby as one of the project's languages and CodeQL fails to find any.
+Podfile linguist-detectable=false
