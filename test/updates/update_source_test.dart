@@ -123,7 +123,7 @@ void main() {
 
   test('explains what went wrong', () async {
     answer = (response) => response.statusCode = 404;
-    await expectLater(local(source.latest), problem('GitHub answered 404'));
+    await expectLater(local(source.latest), problem('GitHub returned 404'));
 
     answer = (response) => response.write('<html>');
     await expectLater(local(source.latest), problem('unexpected answer'));

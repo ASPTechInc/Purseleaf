@@ -11,7 +11,7 @@ void main() {
   testWidgets('the intro leads to an empty ledger', (tester) async {
     await TestApp.start(tester);
 
-    expect(find.textContaining('Nothing here yet'), findsOneWidget);
+    expect(find.textContaining('Nothing has been added yet'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
   });
 

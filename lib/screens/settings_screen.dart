@@ -185,7 +185,7 @@ class SettingsScreen extends StatelessWidget {
             const _Heading('Entries'),
             ListTile(
               leading: const Icon(Icons.payments_outlined),
-              title: const Text('Currency for new entries'),
+              title: const Text('Currency'),
               subtitle: Text(
                 '${currencyNames[settings.currency]} (${settings.currency})',
               ),
@@ -200,20 +200,25 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.category_outlined),
               title: const Text('Categories and limits'),
-              subtitle: const Text('Add, rename and hide or set a limit'),
+              subtitle: const Text(
+                'Add, rename or hide categories and '
+                'set limits',
+              ),
               onTap: () => _openScreen(context, const CategoriesScreen()),
             ),
             ListTile(
               leading: const Icon(Icons.event_repeat),
               title: const Text('Recurring entries'),
-              subtitle: const Text('Rent, bills and salaries'),
               onTap: () => _openScreen(context, const RecurringScreen()),
             ),
             const _Heading('Security'),
             SwitchListTile(
               secondary: const Icon(Icons.lock_outline),
-              title: const Text('Ask for a PIN'),
-              subtitle: const Text('When the application opens'),
+              title: const Text('Set a PIN'),
+              subtitle: const Text(
+                'Protects the application from '
+                'unauthorised access',
+              ),
               value: lock.isOn,
               onChanged: (value) => _switchLock(context, lock, on: value),
             ),
@@ -223,25 +228,21 @@ class SettingsScreen extends StatelessWidget {
                 title: const Text('Change the PIN'),
                 onTap: () => _changePin(context, lock),
               ),
-            const _Heading('Your data'),
+            const _Heading('Content'),
             ListTile(
               leading: const Icon(Icons.save_outlined),
-              title: const Text('Back up'),
-              subtitle: const Text(
-                'Save everything, encrypted, to a .backup file',
-              ),
+              title: const Text('Create a backup'),
               onTap: () => _backUp(context),
             ),
             ListTile(
               leading: const Icon(Icons.restore),
-              title: const Text('Restore a backup'),
-              subtitle: const Text('Add the entries from a .backup file'),
+              title: const Text('Restore backup'),
               onTap: () => _restore(context),
             ),
             ListTile(
               leading: const Icon(Icons.table_chart_outlined),
               title: const Text('Export to a spreadsheet'),
-              subtitle: const Text('Save every entry to a CSV file'),
+              subtitle: const Text('Save entries to a CSV file'),
               onTap: () => _export(
                 context,
                 extension: 'csv',
@@ -258,7 +259,7 @@ class SettingsScreen extends StatelessWidget {
                 secondary: const Icon(Icons.system_update),
                 title: const Text('Update automatically'),
                 subtitle: const Text(
-                  'Checks GitHub once a day, then downloads and installs new '
+                  'Checks for updates daily then, downloads and installs new '
                   'versions',
                 ),
                 value: settings.automaticUpdates,
@@ -273,6 +274,7 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.new_releases_outlined),
               title: const Text("What's new"),
+              subtitle: const Text('Current version: ${AppInfo.version}'),
               onTap: () =>
                   _openScreen(context, const DocumentScreen.whatsNew()),
             ),
@@ -285,13 +287,12 @@ class SettingsScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.balance),
               title: const Text('Licence'),
-              subtitle: const Text('Free and open source (MIT)'),
               onTap: () => _openScreen(context, const DocumentScreen.licence()),
             ),
             ListTile(
               leading: const Icon(Icons.description_outlined),
               title: const Text('Open-source packages'),
-              subtitle: const Text('Licences of the software Purseleaf uses'),
+              subtitle: const Text('Licences of software used in Purseleaf'),
               onTap: () => showLicensePage(
                 context: context,
                 applicationName: AppInfo.name,
@@ -315,13 +316,6 @@ class SettingsScreen extends StatelessWidget {
                 semanticLabel: 'Opens your browser',
               ),
               onTap: () => _openLink(context, AppInfo.issuesUrl),
-            ),
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text(
-                '${AppInfo.name} ${AppInfo.version}',
-                textAlign: TextAlign.center,
-              ),
             ),
           ],
         ),

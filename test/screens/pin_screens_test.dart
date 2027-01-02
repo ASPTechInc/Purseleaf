@@ -25,12 +25,12 @@ void main() {
       pin: pin,
       entries: [entry('Rent', 100)],
     );
-    expect(find.text('Enter your PIN'), findsOneWidget);
-    expect(find.text('3 attempts left'), findsOneWidget);
+    expect(find.text('Enter PIN'), findsOneWidget);
+    expect(find.text('3 attempts remaining'), findsOneWidget);
     expect(find.text('Rent'), findsNothing);
 
     await enterPin(tester, '11111111');
-    expect(find.text('Wrong PIN. 2 attempts left'), findsOneWidget);
+    expect(find.text('Incorrect PIN. 2 attempts remaining'), findsOneWidget);
     expect(find.text('Rent'), findsNothing);
 
     await enterPin(tester, pin);
@@ -44,7 +44,10 @@ void main() {
     for (var i = 0; i < AppLock.maxAttempts; i++) {
       await enterPin(tester, '11111111');
     }
-    expect(find.text('Too many wrong PINs. Try again in 1:00'), findsOneWidget);
+    expect(
+      find.text('Too many incorrect PIN attempts. Try again in 1:00'),
+      findsOneWidget,
+    );
     final key = find.widgetWithText(FilledButton, '1');
     expect(tester.widget<FilledButton>(key).onPressed, isNull);
 
@@ -55,13 +58,12 @@ void main() {
     clock.pass(const Duration(seconds: 45));
     await tester.pump(const Duration(seconds: 1));
     await enterPin(tester, pin);
-    expect(find.text('Enter your PIN'), findsNothing);
+    expect(find.text('Enter PIN'), findsNothing);
   });
 
   testWidgets('needs 8 digits and stops at 16', (tester) async {
-    await TestApp.start(tester, pin: pin);
-    IconButton done() =>
-        tester.widget(find.widgetWithIcon(IconButton, Icons.check));
+    final app = await TestApp.start(tester, pin: pin);
+    final done = find.widgetWithIcon(IconButton, Icons.check);
     Future<void> press(int times) async {
       for (var i = 0; i < times; i++) {
         await tester.tap(find.widgetWithText(FilledButton, '5'));
@@ -69,10 +71,16 @@ void main() {
       }
     }
 
+    expect(tester.widget<IconButton>(done).onPressed, isNotNull);
     await press(7);
-    expect(done().onPressed, isNull);
+    await tester.tap(done);
+    await tester.pump();
+    expect(find.text('Enter 8 to 16 digits'), findsOneWidget);
+    expect(find.text('\u2022' * 7), findsOneWidget, reason: 'digits are kept');
+    expect(app.lock.attemptsLeft, 3, reason: 'it is not an attempt');
+
     await press(1);
-    expect(done().onPressed, isNotNull);
+    expect(find.text('3 attempts remaining'), findsOneWidget);
     await press(12);
     expect(find.text('\u2022' * 16), findsOneWidget);
     await tester.tap(find.byIcon(Icons.backspace_outlined));
@@ -135,13 +143,13 @@ void main() {
 
   testWidgets('is set, changed and turned off in the settings', (tester) async {
     final app = await TestApp.start(tester);
-    await TestApp.openSettings(tester, 'Ask for a PIN');
+    await TestApp.openSettings(tester, 'Set a PIN');
     expect(find.text('Change the PIN'), findsNothing);
 
-    await TestApp.tap(tester, 'Ask for a PIN');
+    await TestApp.tap(tester, 'Set a PIN');
     await enterPin(tester, pin);
     await enterPin(tester, '11111111');
-    expect(find.text('The PINs were different. Start again.'), findsOneWidget);
+    expect(find.text('The PINs did not match. Try again.'), findsOneWidget);
     expect(app.lock.isOn, isFalse);
     await enterPin(tester, pin);
     await enterPin(tester, pin);
@@ -158,9 +166,9 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, 300));
     await tester.pumpAndSettle();
-    await TestApp.tap(tester, 'Ask for a PIN');
+    await TestApp.tap(tester, 'Set a PIN');
     await enterPin(tester, pin);
-    expect(find.textContaining('Wrong PIN'), findsOneWidget);
+    expect(find.textContaining('Incorrect PIN'), findsOneWidget);
     expect(app.lock.isOn, isTrue);
     await enterPin(tester, '9999999999');
     expect(app.lock.isOn, isFalse);
@@ -189,13 +197,13 @@ void main() {
       await TestApp.tap(tester, 'Forgotten your PIN?');
       await tester.enterText(field('Recovery code'), 'AAAA-BBBB-CCCC-DDDD');
       await tester.pump();
-      await TestApp.tap(tester, 'Remove the PIN');
+      await TestApp.tap(tester, 'Remove PIN');
       expect(find.text('This is not the recovery code'), findsOneWidget);
       expect(app.lock.isLocked, isTrue);
 
       await tester.enterText(field('Recovery code'), recoveryCode);
       await tester.pump();
-      await TestApp.tap(tester, 'Remove the PIN');
+      await TestApp.tap(tester, 'Remove PIN');
       expect(app.lock.isOn, isFalse);
       expect(find.text('Rent'), findsOneWidget);
       expect(find.textContaining('The PIN was removed.'), findsOneWidget);
@@ -215,8 +223,8 @@ void main() {
         },
       );
       final app = await TestApp.start(tester);
-      await TestApp.openSettings(tester, 'Ask for a PIN');
-      await TestApp.tap(tester, 'Ask for a PIN');
+      await TestApp.openSettings(tester, 'Set a PIN');
+      await TestApp.tap(tester, 'Set a PIN');
       await enterPin(tester, pin);
       await enterPin(tester, pin);
       await TestApp.tap(tester, 'Copy');
@@ -248,7 +256,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await TestApp.tap(tester, 'Forgotten your PIN?');
-      final button = find.widgetWithText(FilledButton, 'Erase everything');
+      final button = find.widgetWithText(FilledButton, 'Erase content');
       await tester.ensureVisible(button);
       expect(tester.widget<FilledButton>(button).onPressed, isNull);
       await tester.enterText(field('Type ERASE to confirm'), 'erase');
@@ -262,7 +270,7 @@ void main() {
       expect(app.recurring.all, isEmpty);
       expect(app.lock.isOn, isFalse);
       expect(find.text('Rent'), findsNothing);
-      expect(find.textContaining('Nothing here yet'), findsOneWidget);
+      expect(find.textContaining('Nothing has been added yet'), findsOneWidget);
     });
 
     testWidgets('can be reached from the settings and with the back button', (
@@ -270,12 +278,12 @@ void main() {
     ) async {
       final app = await TestApp.start(tester);
       await app.lock.setPin(pin, recoveryCode: recoveryCode);
-      await TestApp.openSettings(tester, 'Ask for a PIN');
-      await TestApp.tap(tester, 'Ask for a PIN');
+      await TestApp.openSettings(tester, 'Set a PIN');
+      await TestApp.tap(tester, 'Set a PIN');
       await TestApp.tap(tester, 'Forgotten your PIN?');
       await tester.enterText(field('Recovery code'), recoveryCode);
       await tester.pump();
-      await TestApp.tap(tester, 'Remove the PIN');
+      await TestApp.tap(tester, 'Remove PIN');
       expect(app.lock.isOn, isFalse);
       expect(find.text('Settings'), findsOneWidget);
 
@@ -285,7 +293,7 @@ void main() {
       await TestApp.tap(tester, 'Forgotten your PIN?');
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Enter your PIN'), findsOneWidget);
+      expect(find.text('Enter PIN'), findsOneWidget);
     });
   });
 

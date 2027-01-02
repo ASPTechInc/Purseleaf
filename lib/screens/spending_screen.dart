@@ -46,8 +46,8 @@ class _SpendingScreenState extends State<SpendingScreen> {
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
-                  'Add some entries and you will see here what you spend '
-                  'your money on.',
+                  "Add entries to see how you've spent "
+                  'your money.',
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -254,7 +254,7 @@ class _SpendingScreenState extends State<SpendingScreen> {
         Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
-            'You spent nothing in ${DateFormat.yMMMM().format(_month)}',
+            'Nothing was spent in ${DateFormat.yMMMM().format(_month)}',
           ),
         ),
       for (final MapEntry(key: id, value: spent) in now.entries)

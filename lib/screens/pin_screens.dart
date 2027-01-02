@@ -35,7 +35,7 @@ class LockGate extends StatelessWidget {
                 onGenerateRoute: (settings) => MaterialPageRoute<void>(
                   builder: (context) => Scaffold(
                     body: SafeArea(
-                      child: PinCheck(lock: lock, title: 'Enter your PIN'),
+                      child: PinCheck(lock: lock, title: 'Enter PIN'),
                     ),
                   ),
                 ),
@@ -76,7 +76,7 @@ class _PinCheckState extends State<PinCheck> {
   @override
   void initState() {
     super.initState();
-    // Counts down the wait after too many wrong PINs.
+    // Counts down the wait after too many incorrect PIN attempts.
     _clock = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_wait > Duration.zero) {
         setState(() {});
@@ -121,16 +121,16 @@ class _PinCheckState extends State<PinCheck> {
     if (_wasWaiting && wait == Duration.zero) _wasWrong = false;
     _wasWaiting = wait > Duration.zero;
     final left = widget.lock.attemptsLeft;
-    final attempts = '$left ${left == 1 ? 'attempt' : 'attempts'} left';
+    final attempts = '$left ${left == 1 ? 'attempt' : 'attempts'} remaining';
     final seconds = (wait.inMilliseconds / 1000).ceil();
 
     return PinPad(
       title: widget.title,
       message: _wasWaiting
-          ? 'Too many wrong PINs. Try again in '
+          ? 'Too many incorrect PIN attempts. Try again in '
                 '${seconds ~/ 60}:${'${seconds % 60}'.padLeft(2, '0')}'
           : _wasWrong
-          ? 'Wrong PIN. $attempts'
+          ? 'Incorrect PIN. $attempts'
           : attempts,
       isError: _wasWaiting || _wasWrong,
       isEnabled: !_wasWaiting,
@@ -155,7 +155,7 @@ class PinCheckScreen extends StatelessWidget {
     appBar: AppBar(),
     body: PinCheck(
       lock: lock,
-      title: 'Enter your current PIN',
+      title: 'Enter current PIN',
       onRight: () => Navigator.of(context).pop(true),
       onRemoved: () => Navigator.of(context).pop(false),
     ),
@@ -203,7 +203,7 @@ class _NewPinScreenState extends State<NewPinScreen> {
   Future<void> _copy() async {
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: _code));
-    showMessage(messenger, 'Copied. Paste it somewhere safe');
+    showMessage(messenger, 'Copied.');
   }
 
   @override
@@ -212,12 +212,13 @@ class _NewPinScreenState extends State<NewPinScreen> {
     body: _isConfirmed
         ? _recoveryCode()
         : PinPad(
-            title: _pin == null ? 'Choose a PIN' : 'Enter it again',
+            title: _pin == null ? 'Choose PIN' : 'Enter PIN again',
             message: _differed
-                ? 'The PINs were different. Start again.'
+                ? 'The PINs did not match. Try again.'
                 : _pin == null
                 ? '${AppLock.minLength} to ${AppLock.maxLength} digits'
-                : 'This makes sure that you typed what you meant.',
+                : 'This confirmation step ensures that you typed what '
+                      'you meant.',
             isError: _differed,
             onSubmit: _submit,
           ),
@@ -356,7 +357,7 @@ class _ForgottenPinScreenState extends State<ForgottenPinScreen> {
           const SizedBox(height: 12),
           FilledButton(
             onPressed: _isBusy || _code.text.trim().isEmpty ? null : _recover,
-            child: const Text('Remove the PIN'),
+            child: const Text('Remove PIN'),
           ),
           const Divider(height: 64),
           Text('Or start again', style: theme.textTheme.titleMedium),
@@ -387,7 +388,7 @@ class _ForgottenPinScreenState extends State<ForgottenPinScreen> {
             onPressed: _isBusy || _erase.text.trim().toUpperCase() != _eraseWord
                 ? null
                 : _eraseEverything,
-            child: const Text('Erase everything'),
+            child: const Text('Erase content'),
           ),
         ],
       ),

@@ -3,6 +3,13 @@
   // For more information, visit: https://dartcode.org/docs/launch-configuration/
   "version": "0.2.0",
   "configurations": [
+    // Includes the GitHub updater like the APK on GitHub Releases
+    {
+      "name": "Purseleaf (Android with updater)",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": ["--dart-define=GITHUB_UPDATES=true"]
+    },
     // Android phone or whichever device is selected in the status bar
     {
       "name": "Purseleaf (Android)",

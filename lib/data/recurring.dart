@@ -6,9 +6,9 @@ import 'package:purseleaf/data/entry.dart';
 import 'package:purseleaf/data/ledger.dart';
 
 enum Repeat {
-  weekly('Every week'),
-  monthly('Every month'),
-  yearly('Every year');
+  weekly('Weekly'),
+  monthly('Monthly'),
+  yearly('Annually');
 
   const Repeat(this.label);
 

@@ -47,6 +47,20 @@ void main() {
       expect(find.text('£40.00 a month'), findsOneWidget);
     });
 
+    testWidgets('are listed in alphabetical order', (tester) async {
+      await TestApp.start(
+        tester,
+        categories: [Category(id: 'cats', name: 'cats')],
+      );
+      await TestApp.openSettings(tester, 'Categories and limits');
+      await TestApp.tap(tester, 'Categories and limits');
+      final names = [
+        for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
+          (tile.title! as Text).data!,
+      ];
+      expect(names.take(4), ['cats', 'Education', 'Food', 'Gifts']);
+    });
+
     testWidgets('renaming changes existing entries too', (tester) async {
       await TestApp.start(
         tester,
@@ -127,7 +141,7 @@ void main() {
       expect(app.ledger.entries.single.title, 'Salary');
       final next = Repeat.monthly.date(app.ledger.entries.single.date, 1);
       expect(
-        find.text('Every month, next on ${DateFormat.yMMMd().format(next)}'),
+        find.text('Monthly, next on ${DateFormat.yMMMd().format(next)}'),
         findsOneWidget,
       );
 
@@ -168,7 +182,7 @@ void main() {
     ) async {
       await TestApp.start(tester);
       await openSpending(tester);
-      expect(find.textContaining('Add some entries'), findsOneWidget);
+      expect(find.textContaining('Add entries to see'), findsOneWidget);
     });
 
     testWidgets('compares categories and months', (tester) async {

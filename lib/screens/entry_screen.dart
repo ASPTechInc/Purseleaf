@@ -174,7 +174,13 @@ class _EntryScreenState extends State<EntryScreen> {
     body: Form(
       key: _form,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        // Keeps the note clear of the system navigation bar.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          32 + MediaQuery.paddingOf(context).bottom,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -258,7 +264,9 @@ class _EntryScreenState extends State<EntryScreen> {
               spacing: 8,
               runSpacing: 4,
               children: [
-                for (final category in Services.of(context).categories.all)
+                for (final category in Services.of(
+                  context,
+                ).categories.alphabetical)
                   // Keep showing a hidden one that is already in use.
                   if (!category.isHidden || category.id == _category)
                     ChoiceChip(

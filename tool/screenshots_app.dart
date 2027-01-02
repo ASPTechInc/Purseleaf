@@ -46,13 +46,13 @@ final _screens = <String, Future<void> Function()>{
   'settings': () => tapTooltip('Settings'),
   'updates': () async {
     await tapTooltip('Settings');
-    await scrollToText('Your data');
+    await scrollToText('Content');
   },
   'about': () async {
     await tapTooltip('Settings');
     await scrollDown();
   },
-  'choose-currency': () => _openSetting('Currency for new entries'),
+  'choose-currency': () => _openSetting('Currency'),
   'categories': () => _openSetting('Categories and limits'),
   'edit-category': () async {
     await _openSetting('Categories and limits');
@@ -60,17 +60,17 @@ final _screens = <String, Future<void> Function()>{
   },
   'recurring': () => _openSetting('Recurring entries'),
   'backup-password': () async {
-    await _openSetting('Back up');
+    await _openSetting('Create a backup');
     await enterText(_password);
     await enterText(_password, index: 1);
   },
   'restore-password': () async {
-    await _openSetting('Restore a backup');
+    await _openSetting('Restore backup');
     await enterText(_password);
   },
   'whats-new': () => _openSetting("What's new"),
   'recovery-code': () async {
-    await _openSetting('Ask for a PIN');
+    await _openSetting('Set a PIN');
     // It has to be entered twice
     for (var i = 0; i < 2; i++) {
       await _typePin(_pin);

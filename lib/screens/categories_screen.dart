@@ -34,7 +34,7 @@ class CategoriesScreen extends StatelessWidget {
         builder: (context, _) => ListView(
           padding: const EdgeInsets.only(bottom: 96),
           children: [
-            for (final category in categories.all)
+            for (final category in categories.alphabetical)
               ListTile(
                 leading: Opacity(
                   opacity: category.isHidden ? 0.4 : 1,
@@ -179,7 +179,8 @@ class _CategoryScreenState extends State<CategoryScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text('Hide'),
               subtitle: const Text(
-                'Do not offer it for new entries. Existing entries keep it.',
+                'Do not offer it for new entries. Existing entries should '
+                'keep it.',
               ),
               value: _isHidden,
               onChanged: (value) => setState(() => _isHidden = value),

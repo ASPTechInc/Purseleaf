@@ -129,6 +129,10 @@ class Categories extends ChangeNotifier {
     ];
   }
 
+  /// Every category in alphabetical order.
+  List<Category> get alphabetical =>
+      all..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
   /// The user's changes and own categories, for a backup.
   Iterable<Category> get changed => _changed.values;
 

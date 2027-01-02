@@ -151,8 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 hasScrollBody: false,
                 child: _nothingHere(
                   ledger.isEmpty
-                      ? 'Nothing here yet. Add what you spend and receive '
-                            'and see where you stand.'
+                      ? 'Nothing has been added yet. Add what you spend and '
+                            'receive and see where you stand.'
                       : inMonth.isEmpty
                       ? 'No entries this month'
                       : 'No entries match your search',

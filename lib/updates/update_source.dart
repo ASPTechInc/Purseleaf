@@ -92,25 +92,28 @@ class UpdateSource {
   );
 
   /// Returns the path of the downloaded APK after checking its SHA-256 hash.
-  Future<String> download(AvailableUpdate update) =>
-      _request(update.url, (response) async {
-        final file = File('${Directory.systemTemp.path}/purseleaf-update.apk');
-        final sink = file.openWrite();
-        var bytes = 0;
-        try {
-          await for (final chunk in response) {
-            bytes += chunk.length;
-            if (bytes > _maxBytes) {
-              throw const UpdateException('The update is too large.');
-            }
-            sink.add(chunk);
-          }
-        } finally {
-          await sink.close();
+  Future<String> download(AvailableUpdate update) => _request(update.url, (
+    response,
+  ) async {
+    final file = File(
+      '${Directory.systemTemp.path}/${AppInfo.name.toLowerCase()}-update.apk',
+    );
+    final sink = file.openWrite();
+    var bytes = 0;
+    try {
+      await for (final chunk in response) {
+        bytes += chunk.length;
+        if (bytes > _maxBytes) {
+          throw const UpdateException('The update is too large.');
         }
-        await verifyDownload(file, update.sha256);
-        return file.path;
-      });
+        sink.add(chunk);
+      }
+    } finally {
+      await sink.close();
+    }
+    await verifyDownload(file, update.sha256);
+    return file.path;
+  });
 
   Future<T> _request<T>(
     Uri url,
@@ -118,12 +121,13 @@ class UpdateSource {
   ) async {
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 20)
-      // GitHub requires a user agent. Say nothing about the user or device.
+      // GitHub requires a user agent. It does not
+      // identify anything about the user or device.
       ..userAgent = AppInfo.name;
     try {
       final response = await (await client.getUrl(url)).close();
       if (response.statusCode != HttpStatus.ok) {
-        throw UpdateException('GitHub answered ${response.statusCode}.');
+        throw UpdateException('GitHub returned ${response.statusCode}.');
       }
       return await read(response);
     } on IOException {

@@ -34,6 +34,35 @@ void main() {
     expect(find.text('Refund'), findsOneWidget);
   });
 
+  testWidgets('lists the categories in alphabetical order', (tester) async {
+    await TestApp.start(
+      tester,
+      categories: [
+        Category(id: 'food', name: 'Supermarket'),
+        Category(id: 'pets', name: 'pets'),
+      ],
+    );
+    await TestApp.tap(tester, 'New entry');
+    final names = [
+      for (final chip in tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)))
+        (chip.label as Text).data!,
+    ];
+    expect(names, [
+      'Education',
+      'Gifts',
+      'Health',
+      'Home',
+      'Leisure',
+      'Other',
+      'pets',
+      'Shopping',
+      'Supermarket',
+      'Transport',
+      'Travel',
+      'Work',
+    ]);
+  });
+
   testWidgets('explains what is missing', (tester) async {
     final app = await TestApp.start(tester);
     await TestApp.tap(tester, 'New entry');
@@ -120,7 +149,7 @@ void main() {
     await tester.enterText(field('Amount'), '800');
     await tester.enterText(field('Title'), 'Rent');
     await TestApp.tap(tester, 'Never');
-    await TestApp.tap(tester, 'Every month');
+    await TestApp.tap(tester, 'Monthly');
     await TestApp.tap(tester, 'Save');
 
     expect(app.ledger.entries.single.title, 'Rent');

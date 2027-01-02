@@ -38,6 +38,9 @@ class _PinPadState extends State<PinPad> {
   String _pin = '';
   bool _isBusy = false;
 
+  /// Whether a PIN of the wrong length was submitted. It is not an attempt.
+  bool _isWrongLength = false;
+
   @override
   void initState() {
     super.initState();
@@ -57,22 +60,34 @@ class _PinPadState extends State<PinPad> {
 
   void _add(String digit) {
     if (_isOn && _pin.length < AppLock.maxLength) {
-      setState(() => _pin += digit);
+      setState(() {
+        _pin += digit;
+        _isWrongLength = false;
+      });
     }
   }
 
   void _erase() {
     if (_isOn && _pin.isNotEmpty) {
-      setState(() => _pin = _pin.substring(0, _pin.length - 1));
+      setState(() {
+        _pin = _pin.substring(0, _pin.length - 1);
+        _isWrongLength = false;
+      });
     }
   }
 
   Future<void> _submit() async {
-    if (!_isOn || !AppLock.isValidPin(_pin)) return;
+    if (!_isOn) return;
+    if (!AppLock.isValidPin(_pin)) {
+      // Keep the digits, so that the rest can be added.
+      setState(() => _isWrongLength = true);
+      return;
+    }
     // Clear the dots at once, ready for another try.
     final pin = _pin;
     setState(() {
       _isBusy = true;
+      _isWrongLength = false;
       _pin = '';
     });
     await widget.onSubmit(pin);
@@ -99,6 +114,8 @@ class _PinPadState extends State<PinPad> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    // While the keys are off, the reason for that matters more.
+    final isWrongLength = _isWrongLength && widget.isEnabled;
 
     Widget key(Widget child, VoidCallback? onPressed, {bool filled = true}) =>
         Padding(
@@ -137,13 +154,20 @@ class _PinPadState extends State<PinPad> {
               Semantics(
                 liveRegion: true,
                 child: Text(
-                  widget.message,
+                  isWrongLength
+                      ? 'Enter ${AppLock.minLength} to ${AppLock.maxLength} '
+                            'digits'
+                      : widget.message,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: widget.isError ? colors.error : null),
+                  style: TextStyle(
+                    color: isWrongLength || widget.isError
+                        ? colors.error
+                        : null,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
-              // How many digits have been typed, but not which.
+              // The number of digits that have been typed
               Semantics(
                 label: '${_pin.length} digits entered',
                 excludeSemantics: true,
@@ -185,7 +209,7 @@ class _PinPadState extends State<PinPad> {
                   digit('0'),
                   key(
                     const Icon(Icons.check, semanticLabel: 'Done'),
-                    AppLock.isValidPin(_pin) ? _submit : null,
+                    _submit,
                     filled: false,
                   ),
                 ],

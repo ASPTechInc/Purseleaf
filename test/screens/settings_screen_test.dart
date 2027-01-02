@@ -32,8 +32,8 @@ void main() {
 
   testWidgets('the currency for new entries can be changed', (tester) async {
     final app = await TestApp.start(tester);
-    await TestApp.openSettings(tester, 'Currency for new entries');
-    await TestApp.tap(tester, 'Currency for new entries');
+    await TestApp.openSettings(tester, 'Currency');
+    await TestApp.tap(tester, 'Currency');
     await tester.enterText(find.byType(TextField).last, 'jamaican');
     await tester.pumpAndSettle();
     await TestApp.tap(tester, 'Jamaican dollar');
@@ -62,8 +62,8 @@ void main() {
 
     testWidgets('is encrypted and needs its password', (tester) async {
       final app = await TestApp.start(tester, entries: [entry('Rent', 100)]);
-      await TestApp.openSettings(tester, 'Back up');
-      await TestApp.tap(tester, 'Back up');
+      await TestApp.openSettings(tester, 'Create a backup');
+      await TestApp.tap(tester, 'Create a backup');
       await enterPassword(tester, 'short', 'short');
       expect(find.text('Use at least 8 characters'), findsOneWidget);
       await enterPassword(tester, password, 'different');
@@ -80,7 +80,7 @@ void main() {
 
       await app.ledger.remove(app.ledger.entries.single);
       app.files.file = app.files.savedBytes;
-      await TestApp.tap(tester, 'Restore a backup');
+      await TestApp.tap(tester, 'Restore backup');
       await enterPassword(tester, 'wrong password');
       expect(find.textContaining('The password is wrong'), findsOneWidget);
       expect(app.ledger.isEmpty, isTrue);
@@ -93,8 +93,8 @@ void main() {
       tester,
     ) async {
       final app = await TestApp.start(tester, entries: [entry('Rent', 100)]);
-      await TestApp.openSettings(tester, 'Back up');
-      await TestApp.tap(tester, 'Back up');
+      await TestApp.openSettings(tester, 'Create a backup');
+      await TestApp.tap(tester, 'Create a backup');
       EditableText field() => tester.widget(find.byType(EditableText).first);
       expect(field().obscureText, isTrue);
       await tester.tap(find.byTooltip('Show the password').first);
@@ -113,21 +113,21 @@ void main() {
           file: utf8.encode('{"app":"purseleaf","encrypted":{"cipher":"new"}}'),
         ),
       );
-      await TestApp.openSettings(tester, 'Restore a backup');
-      await TestApp.tap(tester, 'Restore a backup');
+      await TestApp.openSettings(tester, 'Restore backup');
+      await TestApp.tap(tester, 'Restore backup');
       await enterPassword(tester, password);
       expect(find.textContaining('Nothing was restored.'), findsOneWidget);
     });
 
     testWidgets('can be saved without a password', (tester) async {
       final app = await TestApp.start(tester, entries: [entry('Rent', 100)]);
-      await TestApp.openSettings(tester, 'Back up');
-      await TestApp.tap(tester, 'Back up');
+      await TestApp.openSettings(tester, 'Create a backup');
+      await TestApp.tap(tester, 'Create a backup');
       await TestApp.tap(tester, 'Save without a password');
       expect(find.text('Saved 1 entry'), findsOneWidget);
 
       app.files.file = app.files.savedBytes;
-      await TestApp.tap(tester, 'Restore a backup');
+      await TestApp.tap(tester, 'Restore backup');
       expect(
         find.text('Restored 0 entries. 1 entry already here'),
         findsOneWidget,
@@ -140,8 +140,8 @@ void main() {
         tester,
         files: FakeFiles(file: utf8.encode('hello')),
       );
-      await TestApp.openSettings(tester, 'Restore a backup');
-      await TestApp.tap(tester, 'Restore a backup');
+      await TestApp.openSettings(tester, 'Restore backup');
+      await TestApp.tap(tester, 'Restore backup');
       expect(
         find.text('Nothing was restored. This is not a Purseleaf backup file.'),
         findsOneWidget,
@@ -152,24 +152,24 @@ void main() {
     testWidgets('handles empty ledgers, cancelling and errors', (tester) async {
       final app = await TestApp.start(tester);
       await TestApp.openSettings(tester, 'Export to a spreadsheet');
-      await TestApp.tap(tester, 'Back up');
+      await TestApp.tap(tester, 'Create a backup');
       expect(find.text('There are no entries to save yet'), findsOneWidget);
       expect(app.files.savedName, isNull);
 
       await app.ledger.save(entry('Rent', 100));
-      ScaffoldMessenger.of(tester.element(find.text('Back up')))
+      ScaffoldMessenger.of(tester.element(find.text('Create a backup')))
           .removeCurrentSnackBar();
       app.files.cancelled = true;
-      await TestApp.tap(tester, 'Back up');
+      await TestApp.tap(tester, 'Create a backup');
       await TestApp.tap(tester, 'Save without a password');
-      await TestApp.tap(tester, 'Restore a backup');
+      await TestApp.tap(tester, 'Restore backup');
       expect(find.byType(SnackBar), findsNothing);
 
       app.files.fails = true;
-      await TestApp.tap(tester, 'Back up');
+      await TestApp.tap(tester, 'Create a backup');
       await TestApp.tap(tester, 'Save without a password');
       expect(find.text('The file could not be saved'), findsOneWidget);
-      await TestApp.tap(tester, 'Restore a backup');
+      await TestApp.tap(tester, 'Restore backup');
       expect(find.text('The file could not be opened'), findsOneWidget);
     });
 
